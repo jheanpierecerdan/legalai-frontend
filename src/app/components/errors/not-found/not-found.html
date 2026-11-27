@@ -1,0 +1,57 @@
+<a class="skip-link" href="#not-found-content">{{ 'public.skipContent' | t }}</a
+><app-public-header pathLabel="/** · 404" [notFound]="true" [workspace]="hasSession" />
+<main id="not-found-content" class="not-found-main">
+  <div class="error-copy">
+    <p class="eyebrow">{{ 'notFound.eyebrow' | t }}</p>
+    <h1>{{ 'notFound.title1' | t }}<br />{{ 'notFound.title2' | t }}</h1>
+    <p class="description">{{ 'notFound.description' | t }}</p>
+    <div class="error-actions">
+      <a class="button primary" routerLink="/landing"
+        >{{ 'public.backHome' | t }} <span aria-hidden="true">→</span></a
+      ><a class="button secondary" [routerLink]="hasSession ? '/dashboard' : '/usuarios/login'">{{
+        (hasSession ? 'public.goDashboard' : 'public.login') | t
+      }}</a>
+    </div>
+    <p class="destination-note">
+      {{ (hasSession ? 'notFound.noteSession' : 'notFound.noteGuest') | t }}
+    </p>
+  </div>
+  <aside class="reference-card" [attr.aria-label]="'notFound.cardLabel' | t">
+    <span class="error-number" aria-hidden="true">404</span>
+    <div class="reference-info">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M15 26H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h8l3 4h11a2 2 0 0 1 2 2v5" />
+        <circle cx="23" cy="23" r="4" />
+        <path d="m26 26 4 4" />
+      </svg>
+      <div>
+        <h2>{{ 'notFound.cardTitle' | t }}</h2>
+        <p>{{ 'notFound.cardText' | t }}</p>
+      </div>
+    </div>
+  </aside>
+</main>
+<section class="recovery-links" [attr.aria-label]="'notFound.otherDestinations' | t">
+  <div class="recovery-inner">
+    <a routerLink="/landing"
+      ><h2>{{ 'notFound.home' | t }} <span aria-hidden="true">↗</span></h2>
+      <p>{{ 'notFound.homeText' | t }}</p>
+      <span>/landing</span></a
+    ><a routerLink="/usuarios/login"
+      ><h2>{{ 'notFound.access' | t }} <span aria-hidden="true">↗</span></h2>
+      <p>{{ 'notFound.accessText' | t }}</p>
+      <span>/usuarios/login</span></a
+    ><a routerLink="/usuarios/registrar"
+      ><h2>{{ 'notFound.register' | t }} <span aria-hidden="true">↗</span></h2>
+      <p>{{ 'notFound.registerText' | t }}</p>
+      <span>/usuarios/registrar</span></a
+    >
+  </div>
+</section>
+<footer class="error-footer">
+  <p>{{ 'notFound.footer' | t }}</p>
+  <div class="footer-settings">
+    <app-public-theme-switcher />
+    <p [title]="'notFound.footerPending' | t">{{ 'notFound.footerLinks' | t }}</p>
+  </div>
+</footer>

@@ -1,0 +1,183 @@
+<app-public-auth-frame pathLabel="/usuarios/registrar"
+  ><div class="form-heading">
+    <button
+      class="history-back"
+      type="button"
+      [attr.aria-label]="'auth.backLabel' | t"
+      (click)="goBack()"
+    >
+      {{ 'auth.back' | t }}
+    </button>
+    <p class="form-eyebrow">{{ 'register.eyebrow' | t }}</p>
+    <h1 class="form-title">{{ 'register.title' | t }}</h1>
+    <p class="form-intro">{{ 'register.intro' | t }}</p>
+  </div>
+  <form
+    [formGroup]="form"
+    (ngSubmit)="submit()"
+    [attr.aria-busy]="loading"
+    [attr.aria-label]="'register.formLabel' | t"
+    novalidate
+  >
+    <fieldset [disabled]="loading">
+      <div class="field">
+        <label for="register-name">{{ 'register.fullName' | t }}</label
+        ><input
+          id="register-name"
+          formControlName="fullName"
+          autocomplete="name"
+          maxlength="150"
+          required
+          [attr.aria-invalid]="form.controls.fullName.touched && form.controls.fullName.invalid"
+          aria-describedby="register-name-note"
+        />
+        @if (form.controls.fullName.touched && form.controls.fullName.invalid) {
+          <p id="register-name-note" class="field-error">
+            {{ 'register.nameError' | t }}
+          </p>
+        }
+      </div>
+      <div class="field">
+        <label for="register-email">{{ 'auth.email' | t }}</label
+        ><input
+          id="register-email"
+          type="email"
+          formControlName="email"
+          autocomplete="email"
+          maxlength="150"
+          spellcheck="false"
+          autocapitalize="none"
+          required
+          [attr.aria-invalid]="form.controls.email.touched && form.controls.email.invalid"
+          aria-describedby="register-email-note"
+        />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <p id="register-email-note" class="field-error">
+            {{ 'register.emailError' | t }}
+          </p>
+        } @else if (form.controls.email.valid) {
+          <p id="register-email-note" class="field-note">{{ 'auth.emailValid' | t }}</p>
+        }
+      </div>
+      <div class="field">
+        <label for="register-password">{{ 'auth.password' | t }}</label>
+        <div class="password-field">
+          <input
+            id="register-password"
+            [type]="showPassword ? 'text' : 'password'"
+            formControlName="password"
+            autocomplete="new-password"
+            required
+            [attr.aria-invalid]="form.controls.password.touched && form.controls.password.invalid"
+            aria-describedby="register-password-note register-password-error"
+          /><button
+            class="password-toggle"
+            type="button"
+            [attr.aria-label]="(showPassword ? 'auth.hidePassword' : 'auth.showPassword') | t"
+            [attr.aria-pressed]="showPassword"
+            aria-controls="register-password"
+            (click)="showPassword = !showPassword"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+              <circle cx="12" cy="12" r="3" />
+              @if (showPassword) {
+                <path d="M3 3 21 21" />
+              }
+            </svg>
+          </button>
+        </div>
+        <p id="register-password-note" class="field-note">
+          {{ 'register.passwordNote' | t: { bytes: passwordBytes } }}
+        </p>
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <p id="register-password-error" class="field-error">
+            @if (form.controls.password.hasError('required')) {
+              {{ 'auth.passwordRequired' | t }}
+            } @else if (form.controls.password.hasError('maxBytes')) {
+              {{ 'register.passwordMaxBytes' | t }}
+            } @else if (form.controls.password.hasError('minlength')) {
+              {{ 'register.passwordMin' | t }}
+            } @else {
+              {{ 'register.passwordMax' | t }}
+            }
+          </p>
+        }
+      </div>
+      <div class="field">
+        <label for="register-confirm">{{ 'register.confirm' | t }}</label>
+        <div class="password-field">
+          <input
+            id="register-confirm"
+            [type]="showConfirmPassword ? 'text' : 'password'"
+            formControlName="confirmPassword"
+            autocomplete="new-password"
+            required
+            [attr.aria-invalid]="
+              form.controls.confirmPassword.touched &&
+              (form.controls.confirmPassword.invalid || form.hasError('mismatch'))
+            "
+            aria-describedby="register-confirm-note"
+          /><button
+            class="password-toggle"
+            type="button"
+            [attr.aria-label]="
+              (showConfirmPassword ? 'register.hideConfirm' : 'register.showConfirm') | t
+            "
+            [attr.aria-pressed]="showConfirmPassword"
+            aria-controls="register-confirm"
+            (click)="showConfirmPassword = !showConfirmPassword"
+          >
+            {{ (showConfirmPassword ? 'register.hide' : 'register.show') | t }}
+          </button>
+        </div>
+        @if (
+          form.controls.confirmPassword.touched &&
+          (form.controls.confirmPassword.invalid || form.hasError('mismatch'))
+        ) {
+          <p id="register-confirm-note" class="field-error">
+            @if (form.controls.confirmPassword.hasError('required')) {
+              {{ 'register.confirmRequired' | t }}
+            } @else {
+              {{ 'register.mismatch' | t }}
+            }
+          </p>
+        }
+      </div>
+      <p class="password-guidance">
+        {{ 'register.guidance' | t }}
+      </p>
+      <div
+        class="status-panel"
+        [class.has-error]="!!message"
+        [attr.role]="message ? 'alert' : 'status'"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        @if (loading) {
+          <strong>{{ 'register.loadingTitle' | t }}</strong>
+          <p>{{ 'register.loadingText' | t }}</p>
+        } @else if (message) {
+          <strong>{{ 'register.errorTitle' | t }}</strong>
+          <p>{{ message }}</p>
+        } @else if (form.valid) {
+          <strong>{{ 'register.readyTitle' | t }}</strong>
+          <p>{{ 'register.readyText' | t }}</p>
+        } @else {
+          <strong>{{ 'auth.incompleteTitle' | t }}</strong>
+          <p>{{ 'register.incompleteText' | t }}</p>
+        }
+      </div>
+      <button class="submit" type="submit" [disabled]="loading">
+        {{ (loading ? 'register.loadingTitle' : 'register.submit') | t }}
+      </button>
+    </fieldset>
+  </form>
+  <p class="legal-copy">
+    {{ 'register.legal' | t }}<small>{{ 'register.legalPending' | t }}</small>
+  </p>
+  <p class="switch">
+    {{ 'register.haveAccount' | t }}
+    <a routerLink="/usuarios/login">{{ 'register.login' | t }}</a>
+  </p></app-public-auth-frame
+>

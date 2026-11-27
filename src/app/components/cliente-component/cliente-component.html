@@ -1,0 +1,261 @@
+<header>
+  <div>
+    <h1>{{ 'clients.title' | t }}</h1>
+    <p>{{ 'clients.subtitle' | t }}</p>
+  </div>
+  <button class="primary" [disabled]="loading || busy" (click)="openForm()">
+    {{ 'clients.new' | t }}
+  </button>
+</header>
+@if (notice) {
+  <div class="notice" role="status">{{ notice }}</div>
+}
+@if (loading) {
+  <div class="notice" role="status" aria-live="polite">{{ 'common.loading' | t }}</div>
+}
+@if (busy) {
+  <div class="notice" role="status" aria-live="polite">{{ 'common.processing' | t }}</div>
+}
+@if (error) {
+  <div class="notice error" role="alert">
+    {{ error }}
+    <button type="button" (click)="load()" [disabled]="loading || busy">
+      {{ 'common.reload' | t }}
+    </button>
+  </div>
+}
+@if (loaded && !loading) {
+  <section class="stats" [attr.aria-label]="'clients.stats' | t">
+    <article class="stat">
+      <span>{{ 'clients.total' | t }}</span><strong>{{ clients.length }}</strong>
+    </article>
+    <article class="stat">
+      <span>{{ 'clients.naturalPlural' | t }}</span><strong>{{ naturalCount }}</strong>
+    </article>
+    <article class="stat">
+      <span>{{ 'clients.companyPlural' | t }}</span><strong>{{ clients.length - naturalCount }}</strong>
+    </article>
+  </section>
+  <section class="panel">
+    <div class="toolbar">
+      <input
+        class="search"
+        [attr.aria-label]="'clients.search' | t"
+        [placeholder]="'clients.searchPlaceholder' | t"
+        [(ngModel)]="query"
+        (ngModelChange)="resetPage()"
+      /><select [attr.aria-label]="'clients.typeLabel' | t" [(ngModel)]="filter" (ngModelChange)="resetPage()">
+        <option value="">{{ 'clients.allTypes' | t }}</option>
+        <option value="PERSON">{{ 'clients.typePERSON' | t }}</option>
+        <option value="COMPANY">{{ 'clients.typeCOMPANY' | t }}</option>
+      </select>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>{{ 'clients.colClient' | t }}</th>
+            <th>{{ 'clients.colDocument' | t }}</th>
+            <th>{{ 'clients.colType' | t }}</th>
+            <th>{{ 'clients.colPhone' | t }}</th>
+            <th>{{ 'clients.colDocuments' | t }}</th>
+            <th>{{ 'clients.colActions' | t }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (client of paginate(filtered); track client.clientId) {
+            <tr>
+              <td class="name">
+                {{ client.fullNameOrCompany }}<small>{{ client.email }}</small>
+              </td>
+              <td>{{ client.documentNumber }}</td>
+              <td>
+                <span class="badge">{{ 'clients.type' + client.clientType | t }}</span>
+              </td>
+              <td>{{ client.phone }}</td>
+              <td>{{ documentsOf(client.clientId) }}</td>
+              <td>
+                <div class="row-actions">
+                  <button (click)="showDetail(client)">{{ 'common.viewDetail' | t }}</button
+                  ><button (click)="openForm(client)">{{ 'common.edit' | t }}</button
+                  ><button class="danger" (click)="confirmRemove(client)">
+                    {{ 'common.delete' | t }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="empty">
+                {{ 'clients.empty' | t }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <footer class="pager">
+      <span
+        >{{ 'common.results' | t: { count: filtered.length } }} ·
+        {{ 'common.pageOf' | t: { page: page, pages: pages(filtered) } }}</span
+      >
+      <div class="row-actions">
+        <button (click)="page = page - 1" [disabled]="page === 1">
+          {{ 'common.previous' | t }}</button
+        ><button (click)="page = page + 1" [disabled]="page >= pages(filtered)">
+          {{ 'common.next' | t }}
+        </button>
+      </div>
+    </footer>
+  </section>
+}
+@if (editing; as client) {
+  <div class="overlay" (click)="close()">
+    <section
+      class="dialog"
+      managementDialog
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="client-form-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="dialog-head">
+        <h2 id="client-form-title">{{ (client.clientId ? 'clients.edit' : 'clients.new') | t }}</h2>
+        <button type="button" [attr.aria-label]="'common.close' | t" (click)="close()">×</button>
+      </div>
+      <form #form="ngForm" (ngSubmit)="form.valid && save()">
+        <fieldset [disabled]="busy">
+          <div class="form-grid">
+            <label class="wide"
+              >{{ 'clients.typeRequired' | t
+              }}<select name="clientType" [(ngModel)]="client.clientType" required>
+                <option value="PERSON">{{ 'clients.typePERSON' | t }}</option>
+                <option value="COMPANY">{{ 'clients.typeCOMPANY' | t }}</option>
+              </select></label
+            ><label class="wide"
+              >{{ 'clients.nameRequired' | t }}<input
+                name="fullNameOrCompany"
+                [(ngModel)]="client.fullNameOrCompany"
+                required
+                pattern=".*\S.*"
+                maxlength="200" /></label
+            ><label
+              >{{ 'clients.documentNumber' | t }}<input
+                name="documentNumber"
+                [(ngModel)]="client.documentNumber"
+                maxlength="50" /></label
+            ><label
+              >{{ 'clients.email' | t }}<input
+                type="email"
+                name="email"
+                [(ngModel)]="client.email"
+                maxlength="150"
+                email /></label
+            ><label
+              >{{ 'clients.phone' | t }}<input
+                type="tel"
+                name="phone"
+                [(ngModel)]="client.phone"
+                maxlength="30" /></label
+            ><label
+              >{{ 'clients.address' | t }}<input name="address" [(ngModel)]="client.address" maxlength="255"
+            /></label>
+          </div>
+          <p class="hint">
+            {{ 'clients.formHint' | t }}
+          </p>
+          @if (error) {
+            <p class="notice error" role="alert">{{ error }}</p>
+          }
+          @if (busy) {
+            <p role="status">{{ 'common.processing' | t }}</p>
+          }
+          <div class="actions">
+            <button type="button" (click)="close()">{{ 'common.cancel' | t }}</button
+            ><button class="primary" type="submit" [disabled]="form.invalid || busy">
+              {{ 'clients.save' | t }}
+            </button>
+          </div>
+        </fieldset>
+      </form>
+    </section>
+  </div>
+}
+@if (selected; as client) {
+  <div class="overlay" (click)="close()">
+    <section
+      class="dialog"
+      managementDialog
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="client-detail-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="dialog-head">
+        <h2 id="client-detail-title">{{ 'clients.detailTitle' | t }}</h2>
+        <button type="button" [attr.aria-label]="'common.close' | t" (click)="close()">×</button>
+      </div>
+      <h2>{{ client.fullNameOrCompany }}</h2>
+      <dl>
+        <dt>{{ 'clients.colType' | t }}</dt>
+        <dd>{{ 'clients.type' + client.clientType | t }}</dd>
+        <dt>{{ 'clients.colDocument' | t }}</dt>
+        <dd>{{ client.documentNumber }}</dd>
+        <dt>{{ 'clients.emailShort' | t }}</dt>
+        <dd>{{ client.email }}</dd>
+        <dt>{{ 'clients.phone' | t }}</dt>
+        <dd>{{ client.phone || ('common.notRegistered' | t) }}</dd>
+        <dt>{{ 'clients.address' | t }}</dt>
+        <dd>{{ client.address || ('common.notRegistered' | t) }}</dd>
+      </dl>
+      <h2>{{ 'clients.casesTitle' | t }}</h2>
+      @for (item of clientCases; track item.caseId) {
+        <div class="case">
+          <strong>#{{ item.caseId }} · {{ item.title }}</strong>
+          <p>{{ 'caseStatus.' + item.status | t }}</p>
+        </div>
+      } @empty {
+        <p>{{ 'clients.noCases' | t }}</p>
+      }
+      @if (error) {
+        <p class="notice error" role="alert">{{ error }}</p>
+      }
+      @if (busy) {
+        <p role="status">{{ 'common.processing' | t }}</p>
+      }
+      <div class="actions">
+        <button class="primary" (click)="openForm(client)">{{ 'clients.edit' | t }}</button>
+      </div>
+    </section>
+  </div>
+}
+@if (pending; as client) {
+  <div class="overlay" (click)="close()">
+    <section
+      class="dialog"
+      managementDialog
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="delete-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="dialog-head">
+        <h2 id="delete-title">{{ 'clients.deleteTitle' | t }}</h2>
+        <button type="button" [attr.aria-label]="'common.close' | t" (click)="close()">×</button>
+      </div>
+      <p>{{ 'clients.deleteText' | t: { name: client.fullNameOrCompany } }}</p>
+      @if (error) {
+        <p class="notice error" role="alert">{{ error }}</p>
+      }
+      @if (busy) {
+        <p role="status">{{ 'common.processing' | t }}</p>
+      }
+      <div class="actions">
+        <button (click)="close()">{{ 'common.cancel' | t }}</button
+        ><button class="danger" [disabled]="busy" (click)="remove()">
+          {{ 'clients.deleteSubmit' | t }}
+        </button>
+      </div>
+    </section>
+  </div>
+}

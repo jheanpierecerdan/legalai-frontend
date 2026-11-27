@@ -1,0 +1,207 @@
+<section aria-labelledby="summaries-heading">
+  <header class="page-heading">
+    <div>
+      <h1 id="summaries-heading">{{ 'summaries.title' | t }}</h1>
+      <p class="description">{{ 'summaries.subtitle' | t }}</p>
+    </div>
+    <button mat-flat-button type="button" [disabled]="workspace.busy()" (click)="create()">
+      {{ 'summaries.new' | t }}
+    </button>
+  </header>
+
+  <div class="toolbar summary-toolbar">
+    <button mat-button type="button" [disabled]="workspace.busy()" (click)="reload()">
+      {{ 'records.reload' | t }}
+    </button>
+  </div>
+  <app-record-filter
+    [cases]="cases()"
+    [heading]="'summaries.filterHeading' | t"
+    [label]="'summaries.typeLabel' | t"
+    suggestionId="summary-type-filter"
+    [options]="types()"
+    [disabled]="workspace.busy()"
+    (applied)="filter($event)"
+    (cleared)="workspace.clearFilter()"
+  />
+
+  @if (workspace.busy()) {
+    <mat-progress-bar
+      class="record-progress"
+      mode="indeterminate"
+      [attr.aria-label]="'summaries.processing' | t"
+    />
+  }
+  @if (workspace.error()) {
+    <p class="error" role="alert">{{ workspace.error() }}</p>
+  }
+  @if (caseError()) {
+    <p class="error" role="alert">
+      {{ caseError() }} <button mat-button type="button" (click)="loadCases()">
+        {{ 'common.retry' | t }}
+      </button>
+    </p>
+  }
+  @if (workspace.feedback()) {
+    <p class="notice" role="status">{{ workspace.feedback() }}</p>
+  }
+
+  <form class="record-grid summary-grid" [formGroup]="form" (ngSubmit)="save()">
+    <div class="summary-sidebar">
+      @if (editing()) {
+        <section class="panel" aria-labelledby="summary-settings">
+          <h2 id="summary-settings" class="panel-heading">{{ 'summaries.prepare' | t }}</h2>
+          @if (!cases().length && !caseError() && !selected()) {
+            <p class="notice source-notice">
+              {{ 'summaries.createCaseFirst' | t }}
+            </p>
+          }
+          <fieldset class="summary-fields" [disabled]="workspace.busy()">
+            <label
+              >{{ 'records.case' | t }}
+              <select formControlName="caseId">
+                <option [ngValue]="null">
+                  {{ (cases().length ? 'records.selectCase' : 'records.noCases') | t }}
+                </option>
+                @if (selected(); as summary) {
+                  @if (summary.caseId !== null && !hasCase(summary.caseId)) {
+                    <option [ngValue]="summary.caseId">{{ sourceLabel(summary) }}</option>
+                  }
+                }
+                @for (item of cases(); track item.caseId) {
+                  <option [ngValue]="item.caseId">{{ item.title }}</option>
+                }
+              </select>
+            </label>
+            <label
+              >{{ 'summaries.document' | t }}
+              <select formControlName="documentId" aria-describedby="summary-source-hint">
+                <option [ngValue]="null">
+                  {{ (loadingDocuments() ? 'summaries.loadingDocuments' : 'summaries.noDocument') | t }}
+                </option>
+                @if (form.controls.documentId.value; as id) {
+                  @if (!hasDocument(id)) {
+                    <option [ngValue]="id">{{ documentName(id) }}</option>
+                  }
+                }
+                @for (item of documents(); track item.documentId) {
+                  <option [ngValue]="item.documentId">{{ item.fileName }}</option>
+                }
+              </select>
+            </label>
+            <small class="full-width" id="summary-source-hint"
+              >{{ 'summaries.sourceHint' | t }}</small
+            >
+            <label class="full-width"
+              >{{ 'summaries.typeLabel' | t }}
+              <input
+                formControlName="summaryType"
+                list="summary-types"
+                [placeholder]="'summaries.typePlaceholder' | t"
+                maxlength="100"
+                required
+              />
+              <datalist id="summary-types">
+                @for (type of types(); track type) {
+                  <option [value]="type"></option>
+                }
+              </datalist>
+            </label>
+            @if (documentError()) {
+              <p class="error" role="alert">
+                {{ documentError() }}
+                <button mat-button type="button" (click)="reloadDocuments()">
+                  {{ 'common.retry' | t }}
+                </button>
+              </p>
+            }
+          </fieldset>
+        </section>
+      }
+      <aside class="panel record-list" aria-labelledby="summaries-list-heading">
+        <h2 id="summaries-list-heading">{{ 'summaries.recent' | t }}</h2>
+        @for (summary of workspace.records(); track summary.summaryId) {
+          <button
+            type="button"
+            class="record-card"
+            [disabled]="workspace.busy()"
+            [attr.aria-pressed]="summary.summaryId === selected()?.summaryId"
+            (click)="open(summary.summaryId)"
+          >
+            <strong>{{ summary.summaryType }}</strong>
+            <small>{{ sourceLabel(summary) }}</small>
+            <small>{{ summary.createdAt | ldate }}</small>
+          </button>
+        } @empty {
+          @if (!workspace.busy() && !workspace.error()) {
+            <p class="description">
+              {{
+                workspace.filtered()
+                  ? ('summaries.emptyFiltered' | t)
+                  : ('summaries.empty' | t)
+              }}
+            </p>
+          }
+        }
+      </aside>
+    </div>
+
+    <article class="panel">
+      @if (editing()) {
+        <header class="panel-heading">
+          <div>
+            <h2>{{ selected()?.summaryType || ('summaries.newTitle' | t) }}</h2>
+            @if (selected(); as summary) {
+              <small>{{ 'summaries.createdAt' | t: { date: (summary.createdAt | ldate) } }}</small>
+            }
+          </div>
+          @if (selected(); as summary) {
+            <button
+              mat-button
+              type="button"
+              [disabled]="workspace.busy()"
+              (click)="remove(summary)"
+            >
+              {{ 'common.delete' | t }}
+            </button>
+          }
+        </header>
+
+        <fieldset [disabled]="workspace.busy()">
+          <div class="fields">
+            <label class="full-width"
+              >{{ 'drafts.content' | t }}
+              <textarea class="editor" formControlName="content" required></textarea>
+            </label>
+          </div>
+          @if (form.touched && form.invalid) {
+            <p class="error" role="alert">
+              {{ 'summaries.formError' | t }}
+            </p>
+          }
+          <div class="actions">
+            <button mat-flat-button type="submit" [disabled]="workspace.busy()">
+              {{ 'summaries.save' | t }}
+            </button>
+            @if (form.controls.documentId.value; as documentId) {
+              <button
+                mat-stroked-button
+                type="button"
+                [disabled]="workspace.busy()"
+                (click)="download(documentId)"
+              >
+                {{ 'summaries.downloadOriginal' | t }}
+              </button>
+            }
+            <button mat-button type="button" [disabled]="workspace.busy()" (click)="cancel()">
+              {{ 'records.closeEditor' | t }}
+            </button>
+          </div>
+        </fieldset>
+      } @else {
+        <h2>{{ 'summaries.prepare' | t }}</h2>
+        <p class="description">{{ 'summaries.editorHint' | t }}</p>
+      }
+    </article>
+  </form>
+</section>

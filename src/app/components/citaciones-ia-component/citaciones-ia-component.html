@@ -1,0 +1,300 @@
+<header>
+  <div>
+    <h1>{{ 'cites.title' | t }}</h1>
+    <p>{{ 'cites.subtitle' | t }}</p>
+  </div>
+  <button
+    class="primary"
+    type="button"
+    (click)="loadCitations()"
+    [disabled]="loading || busy || !selectedMessageId"
+  >
+    {{ 'cites.refresh' | t }}
+  </button>
+</header>
+
+@if (notice) {
+  <div class="notice" role="status">{{ notice }}</div>
+}
+@if (loading) {
+  <div class="notice" role="status" aria-live="polite">
+    {{ 'cites.loadingSources' | t }}
+  </div>
+}
+@if (busy) {
+  <div class="notice" role="status" aria-live="polite">
+    {{ 'cites.loadingMessages' | t }}
+  </div>
+}
+@if (error) {
+  <div class="notice error" role="alert">
+    {{ error }}
+    <button type="button" (click)="loadSessions()" [disabled]="loading || busy">
+      {{ 'common.reload' | t }}
+    </button>
+  </div>
+}
+
+@if (loaded && !loading) {
+  @if (sessions.length === 0) {
+    <section class="panel empty" role="status">{{ 'cites.noSessions' | t }}</section>
+  } @else {
+    <section class="panel citation-context" [attr.aria-label]="'cites.selectAnswer' | t">
+      <div class="context-fields">
+        <label>
+          {{ 'cites.session' | t }}
+          <select
+            name="sessionId"
+            [(ngModel)]="selectedSessionId"
+            (ngModelChange)="onSessionChange()"
+            [disabled]="loading || busy"
+          >
+            @for (session of sessions; track session.sessionId) {
+              <option [value]="session.sessionId">
+                {{ session.title || ('cites.sessionFallback' | t) }} ·
+                {{ 'cites.caseRef' | t: { id: session.caseId } }}
+              </option>
+            }
+          </select>
+        </label>
+        <label>
+          {{ 'cites.answer' | t }}
+          <select
+            name="messageId"
+            [(ngModel)]="selectedMessageId"
+            (ngModelChange)="onMessageChange()"
+            [disabled]="loading || busy || messages.length === 0"
+          >
+            @for (message of messages; track message.messageId) {
+              <option [value]="message.messageId">
+                {{ 'cites.answerRef' | t: { id: message.messageId } }} ·
+                {{ message.createdAt | ldate }}
+              </option>
+            }
+          </select>
+        </label>
+      </div>
+
+      @if (selectedSession; as session) {
+        <div class="context-summary">
+          <div>
+            <p class="eyebrow">{{ 'cites.contextEyebrow' | t }}</p>
+            <h2>{{ session.title || ('cites.untitled' | t) }}</h2>
+            <p>
+              {{
+                'cites.sessionSummary'
+                  | t
+                    : {
+                        session: session.sessionId,
+                        case: session.caseId,
+                        count: session.messageCount,
+                      }
+              }}
+            </p>
+          </div>
+          @if (session.documentScopeRequired && session.documentId === null) {
+            <span class="badge inactive">{{ 'cites.originalUnavailable' | t }}</span>
+          } @else if (session.documentId !== null) {
+            <span class="badge">{{ 'cites.documentRef' | t: { id: session.documentId } }}</span>
+          } @else {
+            <span class="badge">{{ 'cites.caseScope' | t }}</span>
+          }
+        </div>
+      }
+
+      @if (selectedMessage; as message) {
+        <div class="answer-preview">
+          <span>{{ 'cites.answerRef' | t: { id: message.messageId } }}</span>
+          <p>{{ message.content }}</p>
+        </div>
+      } @else if (!busy) {
+        <p class="empty-message">{{ 'cites.noAnswers' | t }}</p>
+      }
+    </section>
+
+    <section class="stats" [attr.aria-label]="'cites.stats' | t">
+      <article class="stat">
+        <span>{{ 'cites.total' | t }}</span><strong>{{ citations.length }}</strong>
+      </article>
+      <article class="stat">
+        <span>{{ 'cites.linked' | t }}</span><strong>{{ linkedDocumentCount }}</strong>
+      </article>
+      <article class="stat">
+        <span>{{ 'cites.retained' | t }}</span><strong>{{ retainedCount }}</strong>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="toolbar">
+        <input
+          class="search"
+          [attr.aria-label]="'cites.search' | t"
+          [placeholder]="'cites.searchPlaceholder' | t"
+          [(ngModel)]="query"
+          (ngModelChange)="resetPage()"
+          [disabled]="loading || busy"
+        />
+        <select
+          [attr.aria-label]="'cites.filterLabel' | t"
+          [(ngModel)]="filter"
+          (ngModelChange)="resetPage()"
+          [disabled]="loading || busy"
+        >
+          <option value="">{{ 'cites.allDocuments' | t }}</option>
+          <option value="linked">{{ 'cites.filterLinked' | t }}</option>
+          <option value="retained">{{ 'cites.filterRetained' | t }}</option>
+        </select>
+      </div>
+
+      @if (busy) {
+        <div class="notice" role="status">{{ 'cites.loading' | t }}</div>
+      } @else {
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{{ 'cites.colCitation' | t }}</th>
+                <th scope="col">{{ 'cites.colMessage' | t }}</th>
+                <th scope="col">{{ 'cites.colDocument' | t }}</th>
+                <th scope="col">{{ 'cites.colChunk' | t }}</th>
+                <th scope="col">{{ 'cites.colScore' | t }}</th>
+                <th scope="col">{{ 'cite.colActions' | t }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (citation of paginate(filtered); track citation.citationId) {
+                <tr>
+                  <td class="name">#{{ citation.citationId }}</td>
+                  <td>#{{ citation.messageId }}</td>
+                  <td>
+                    @if (citation.documentId === null) {
+                      <span class="badge inactive">{{ 'cites.documentDeleted' | t }}</span>
+                    } @else {
+                      <span class="badge">#{{ citation.documentId }}</span>
+                    }
+                  </td>
+                  <td>{{ citation.chunkId ?? '—' }}</td>
+                  <td class="score">
+                    @if (citation.relevanceScore === null) {
+                      <span>{{ 'cites.notAvailable' | t }}</span>
+                    } @else {
+                      {{ citation.relevanceScore | lnumber: 3 }}
+                    }
+                  </td>
+                  <td>
+                    <button
+                      type="button"
+                      (click)="inspect(citation)"
+                      [attr.aria-label]="'cite.viewFor' | t: { id: citation.citationId }"
+                    >
+                      {{ 'cite.view' | t }}
+                    </button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="6" class="empty">
+                    {{ 'cites.empty' | t }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <footer class="pager">
+          <span
+            >{{ 'common.results' | t: { count: filtered.length } }} ·
+            {{ 'common.pageOf' | t: { page: page, pages: pages(filtered) } }}</span
+          >
+          <div class="row-actions">
+            <button type="button" (click)="page = page - 1" [disabled]="page === 1">
+              {{ 'common.previous' | t }}
+            </button>
+            <button type="button" (click)="page = page + 1" [disabled]="page >= pages(filtered)">
+              {{ 'common.next' | t }}
+            </button>
+          </div>
+        </footer>
+      }
+    </section>
+
+    <p class="hint">{{ 'cites.hint' | t }}</p>
+  }
+}
+
+@if (inspecting; as citation) {
+  <div class="overlay" (click)="closeFragment()">
+    <section
+      class="dialog"
+      managementDialog
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cite-fragment-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="dialog-head">
+        <h2 id="cite-fragment-title">
+          {{ 'cite.title' | t: { id: citation.citationId } }}
+        </h2>
+        <button type="button" [attr.aria-label]="'common.close' | t" (click)="closeFragment()">
+          ×
+        </button>
+      </div>
+      @if (fragmentLoading) {
+        <p class="notice" role="status" aria-live="polite">{{ 'cite.loading' | t }}</p>
+      }
+      @if (fragmentError) {
+        <p class="notice error" role="alert">
+          {{ fragmentError }}
+          <button type="button" (click)="inspect(citation)">{{ 'cite.retry' | t }}</button>
+        </p>
+      }
+      @if (fragment; as f) {
+        <dl>
+          <dt>{{ 'cite.document' | t }}</dt>
+          <dd>
+            @if (f.document) {
+              {{ f.document.fileName }} <small>#{{ f.document.documentId }}</small>
+            } @else {
+              <span class="badge inactive">{{ 'cite.documentGone' | t }}</span>
+            }
+          </dd>
+          <dt>{{ 'cite.score' | t }}</dt>
+          <dd>
+            @if (citation.relevanceScore === null) {
+              {{ 'cite.scoreNone' | t }}
+            } @else {
+              {{ citation.relevanceScore | lnumber: 3 }}
+            }
+            <small class="hint-inline">{{ 'cite.scoreHint' | t }}</small>
+          </dd>
+        </dl>
+        @if (f.documentMissing) {
+          <p class="notice error" role="status">{{ 'cite.documentMissing' | t }}</p>
+        } @else if (f.chunkMissing) {
+          <p class="notice error" role="status">{{ 'cite.chunkMissing' | t }}</p>
+        } @else if (f.chunk; as chunk) {
+          <h3 class="fragment-title">
+            {{
+              'cite.chunkRef'
+                | t
+                  : {
+                      index: chunk.chunkIndex,
+                      start: (chunk.charStart | lnumber),
+                      end: (chunk.charEnd | lnumber),
+                    }
+            }}
+          </h3>
+          <blockquote class="fragment-text" tabindex="0">{{ chunk.content }}</blockquote>
+        }
+        @if (f.document) {
+          <div class="actions">
+            <a class="button-link" [routerLink]="['/documentos', f.document.documentId, 'fragmentos']">{{
+              'cite.openChunks' | t
+            }}</a>
+          </div>
+        }
+      }
+    </section>
+  </div>
+}

@@ -1,0 +1,154 @@
+<aside
+  id="workspace-sidebar"
+  [class.open]="open()"
+  [attr.inert]="compact() && !open() ? '' : null"
+  [attr.aria-hidden]="compact() && !open() ? 'true' : null"
+  [attr.role]="compact() && open() ? 'dialog' : null"
+  [attr.aria-modal]="compact() && open() ? 'true' : null"
+  [attr.aria-label]="'sidebar.navLabel' | t"
+>
+  <div class="sidebar-heading">
+    <div class="brand-row">
+      <a
+        class="brand"
+        routerLink="/dashboard"
+        (click)="closeRequested.emit()"
+        [attr.aria-label]="'sidebar.brandLabel' | t"
+        ><span class="brand-mark" aria-hidden="true">a</span>LegalAI</a
+      ><button
+        class="close-sidebar"
+        type="button"
+        [attr.aria-label]="'sidebar.closeNav' | t"
+        (click)="closeRequested.emit()"
+      >
+        ×
+      </button>
+    </div>
+    <p class="workspace-label">{{ 'sidebar.workspaceLabel' | t }}</p>
+    <strong class="workspace-name">{{ 'sidebar.workspaceName' | t }}</strong>
+  </div>
+  <div class="sidebar-scroll">
+    <nav [attr.aria-label]="'sidebar.mainNav' | t">
+      <div class="nav-group">
+        @for (link of mainLinks; track link.path) {
+          <a
+            [routerLink]="link.path"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="link.prefix ? prefixMatch : activeMatch"
+            ariaCurrentWhenActive="page"
+            (click)="closeRequested.emit()"
+            ><app-workspace-icon [name]="link.icon" /><span>{{
+              link.titleKey ? (link.titleKey | t) : link.title
+            }}</span></a
+          >
+        }
+      </div>
+      <p class="group-label">{{ 'sidebar.aiGroup' | t }}</p>
+      <div class="nav-group">
+        @for (link of aiLinks; track link.path) {
+          <a
+            [routerLink]="link.path"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="activeMatch"
+            ariaCurrentWhenActive="page"
+            (click)="closeRequested.emit()"
+            ><app-workspace-icon [name]="link.icon" /><span>{{
+              link.titleKey ? (link.titleKey | t) : link.title
+            }}</span></a
+          >
+        }
+      </div>
+      @if (login.currentUser()?.roleName === 'ADMIN') {
+        <p class="group-label">{{ 'sidebar.adminGroup' | t }}</p>
+        <div class="nav-group">
+          @for (link of adminLinks; track link.path) {
+            <a
+              [routerLink]="link.path"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="activeMatch"
+              ariaCurrentWhenActive="page"
+              (click)="closeRequested.emit()"
+              ><app-workspace-icon [name]="link.icon" /><span>{{
+              link.titleKey ? (link.titleKey | t) : link.title
+            }}</span></a
+            >
+          }
+        </div>
+      }
+    </nav>
+    <section class="help-card" [attr.aria-label]="'sidebar.helpRegion' | t">
+      <h2>{{ 'sidebar.helpTitle' | t }}</h2>
+      <p>{{ 'sidebar.helpText' | t }}</p>
+      <button
+        type="button"
+        disabled
+        [title]="'sidebar.helpPendingTitle' | t"
+        [attr.aria-label]="'sidebar.helpPendingLabel' | t"
+      >
+        {{ 'sidebar.helpCenter' | t }} <span aria-hidden="true">↗</span
+        ><small>{{ 'sidebar.soon' | t }}</small>
+      </button>
+    </section>
+  </div>
+  <div class="sidebar-user">
+    @if (login.currentUser(); as user) {
+      <button
+        class="profile-trigger"
+        type="button"
+        [attr.aria-expanded]="profileOpen"
+        aria-controls="workspace-profile"
+        [attr.aria-label]="'profile.toggle' | t"
+        (click)="toggleProfile()"
+      >
+        <span class="avatar" aria-hidden="true">{{ userInitials() }}</span
+        ><span class="user-name">{{ user.fullName }}</span>
+      </button>
+      <div class="user-meta">
+        <span>{{
+          user.roleName === 'ADMIN'
+            ? ('sidebar.roleAdmin' | t)
+            : user.roleName === 'USER'
+              ? ('sidebar.roleUser' | t)
+              : user.roleName
+        }}</span
+        ><span aria-hidden="true">·</span
+        ><button type="button" (click)="logout()">{{ 'sidebar.logout' | t }}</button>
+      </div>
+      @if (profileOpen) {
+        <section
+          class="profile-details"
+          id="workspace-profile"
+          [attr.aria-label]="'profile.region' | t"
+          [attr.aria-busy]="profileLoading()"
+        >
+          <strong>{{ user.fullName }}</strong
+          ><span>{{ user.email }}</span
+          ><span>{{ 'profile.role' | t: { role: user.roleName } }}</span
+          ><span>{{ 'profile.status' | t: { status: user.status } }}</span>
+          @if (user.createdAt) {
+            <span>{{ 'profile.since' | t: { date: (user.createdAt | ldate) } }}</span>
+          }
+          @if (profileLoading()) {
+            <span class="profile-status" role="status">{{ 'profile.loading' | t }}</span>
+          }
+          @if (profileError()) {
+            <span class="profile-status error" role="alert"
+              >{{ 'profile.error' | t }}
+              <button type="button" (click)="refreshProfile()">
+                {{ 'profile.retry' | t }}
+              </button></span
+            >
+          }
+        </section>
+      }
+    } @else {
+      <p class="profile-unavailable">{{ 'sidebar.profileUnavailable' | t }}</p>
+    }
+  </div>
+</aside>
+<div
+  class="backdrop"
+  [class.visible]="open()"
+  aria-hidden="true"
+  (click)="closeRequested.emit()"
+></div>

@@ -1,0 +1,220 @@
+/* Estilos propios de Documentos; el resto viene de shared/management.css y los tokens del tema. */
+.stats {
+  grid-template-columns: repeat(4, 1fr);
+}
+.toolbar {
+  flex-wrap: wrap;
+}
+.case-select {
+  flex: 1 1 16rem;
+  max-width: 22rem;
+}
+.empty-state {
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+}
+.file-name {
+  overflow-wrap: anywhere;
+  margin-bottom: 1rem;
+}
+.dialog h2:not(.file-name):not(#upload-title):not(#document-detail-title):not(#delete-title) {
+  margin-top: 1.4rem;
+  margin-bottom: 0.6rem;
+}
+.prep {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid #d97706;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+.prep.ready,
+.prep[data-tone='ready'] {
+  border-left-color: #16a34a;
+}
+/* HU-124: color por etapa; el texto de la etapa acompaña siempre al color. */
+.prep[data-tone='error'] {
+  border-left-color: #dc2626;
+  background: color-mix(in srgb, #dc2626 6%, var(--surface));
+}
+.prep[data-tone='pending'] {
+  border-left-color: #d97706;
+}
+.prep button.link {
+  align-self: flex-start;
+  border: 0;
+  background: none;
+  padding: 0.2rem 0;
+  color: var(--primary);
+  font-size: 0.85rem;
+}
+.status-reason {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  max-width: 14rem;
+}
+.prep span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.extracted {
+  max-height: 16rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  padding: 0.9rem;
+  margin: 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+}
+.dialog .actions {
+  flex-wrap: wrap;
+}
+/* HU-101: búsqueda semántica en el detalle */
+.semantic-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.6rem;
+}
+.semantic-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+}
+.semantic-query {
+  flex: 1 1 14rem;
+}
+.semantic-results {
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+  max-height: 18rem;
+  overflow: auto;
+}
+.semantic-results li {
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: 8px;
+}
+.semantic-results p {
+  margin: 0.4rem 0 0;
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.semantic-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  align-items: center;
+}
+/* Zona para arrastrar y soltar el PDF */
+.dropzone {
+  align-items: center;
+  text-align: center;
+  gap: 0.35rem;
+  padding: 1.6rem 1rem;
+  border: 2px dashed color-mix(in srgb, var(--primary) 35%, var(--border));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--primary) 4%, var(--surface));
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+.dropzone:hover,
+.dropzone:focus-within,
+.dropzone.dragging {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 10%, var(--surface));
+}
+.dropzone.dragging {
+  transform: scale(1.01);
+}
+.dropzone.has-file {
+  border-style: solid;
+  border-color: #16a34a;
+  background: color-mix(in srgb, #16a34a 7%, var(--surface));
+}
+.dropzone.invalid {
+  border-color: #dc2626;
+  background: color-mix(in srgb, #dc2626 6%, var(--surface));
+}
+.dropzone-title {
+  align-self: flex-start;
+  font-size: 0.85rem;
+}
+.dropzone-icon {
+  width: 34px;
+  height: 34px;
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dropzone-file {
+  overflow-wrap: anywhere;
+}
+.dropzone-hint,
+.dropzone small {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.dropzone:focus-within {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dropzone {
+    transition: none;
+  }
+  .dropzone.dragging {
+    transform: none;
+  }
+}
+@media (max-width: 800px) {
+  .stats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .case-select {
+    max-width: none;
+  }
+}
+
+/* HU-94 (TA-04): progreso de la subida del PDF. */
+.upload-progress {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.upload-progress progress {
+  flex: 1;
+  height: 0.5rem;
+  accent-color: var(--primary, currentColor);
+}

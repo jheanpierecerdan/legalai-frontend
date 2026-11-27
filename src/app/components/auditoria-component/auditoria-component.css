@@ -1,0 +1,120 @@
+/* Estilos propios de Auditoría; el resto viene de shared/management.css y los tokens del tema. */
+.filters {
+  padding: 1.3rem 1.4rem;
+  margin-bottom: 1.6rem;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--primary) 6%, var(--surface)),
+    var(--surface) 60%
+  );
+}
+.filters label {
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+/* Las tres tarjetas de Auditoría son informativas: un solo color de acento. */
+.stat::before,
+.stat:nth-child(2)::before,
+.stat:nth-child(3)::before {
+  background: linear-gradient(90deg, var(--primary), color-mix(in srgb, var(--primary) 55%, #fff));
+}
+td.nowrap:first-child {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.badge {
+  background: color-mix(in srgb, var(--primary) 10%, var(--surface));
+}
+/* HU-131: interruptor de búsqueda avanzada */
+.advanced-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  margin-bottom: 1rem;
+}
+.filters .advanced-toggle .switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  color: var(--text);
+}
+.advanced-toggle small {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.advanced-toggle strong {
+  color: #b45309;
+}
+.advanced-toggle strong.ok {
+  color: #15803d;
+}
+.filter-grid {
+  display: grid;
+  grid-template-columns: 2fr 1.5fr 1fr 1fr 1fr;
+  gap: 1rem;
+}
+.filters .actions {
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+.nowrap {
+  white-space: nowrap;
+}
+.details {
+  max-width: 22rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+dd small {
+  color: var(--muted);
+}
+.section {
+  margin: 1.4rem 0 0.6rem;
+}
+.detail-text {
+  max-height: 14rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  padding: 0.9rem;
+  margin: 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+}
+@media (max-width: 1000px) {
+  .filter-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .filter-grid {
+    grid-template-columns: 1fr;
+  }
+}
+/** HU-121: diálogo de actividad de un usuario */
+.activity-dialog {
+  width: min(56rem, 100%);
+}
+.activity-count {
+  margin: 0 0 0.8rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.activity-scroll {
+  max-height: 60vh;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}

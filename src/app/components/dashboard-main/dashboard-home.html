@@ -1,0 +1,135 @@
+<section class="dashboard" aria-labelledby="dashboard-title">
+  <header class="dashboard-heading">
+    <div>
+      <p class="eyebrow">{{ 'home.eyebrow' | t }}</p>
+      <h1 id="dashboard-title">{{ greeting }}{{ firstName ? ', ' + firstName : '' }}.</h1>
+      <p class="intro">{{ 'home.intro' | t }}</p>
+    </div>
+    <div class="header-action">
+      <button class="new-case" type="button" disabled aria-describedby="new-case-note">
+        <span aria-hidden="true">+</span> {{ 'home.newCase' | t }}</button
+      ><span id="new-case-note">{{ 'home.newCaseNote' | t }}</span>
+    </div>
+  </header>
+  <div class="metrics" [attr.aria-label]="'home.metrics' | t">
+    <article class="metric">
+      <div class="metric-heading">
+        <h2>{{ 'home.activeCases' | t }}</h2>
+        <app-workspace-icon name="cases" />
+      </div>
+      <strong class="metric-value">—</strong>
+      <p>{{ 'home.activeCasesSoon' | t }}</p>
+      <a routerLink="/expedientes">{{ 'home.viewCases' | t }} <span aria-hidden="true">↗</span></a>
+    </article>
+    <article class="metric">
+      <div class="metric-heading">
+        <h2>{{ 'home.clients' | t }}</h2>
+        <app-workspace-icon name="clients" />
+      </div>
+      <strong class="metric-value" [attr.aria-busy]="clientStatus === 'loading'">{{
+        clientCount ?? '—'
+      }}</strong>
+      @if (clientStatus === 'loading') {
+        <p role="status">{{ 'home.clientsLoading' | t }}</p>
+      } @else if (clientStatus === 'error') {
+        <p role="alert">{{ 'home.clientsError' | t }}</p>
+        <button class="text-action" type="button" (click)="loadClients()">
+          {{ 'home.retry' | t }}
+        </button>
+      } @else {
+        <p>{{ 'home.inWorkspace' | t }}</p>
+        <a routerLink="/clientes">{{ 'home.viewClients' | t }} <span aria-hidden="true">↗</span></a>
+      }
+    </article>
+    <article class="metric">
+      <div class="metric-heading">
+        <h2>{{ 'home.pendingTasks' | t }}</h2>
+        <app-workspace-icon name="tasks" />
+      </div>
+      <strong class="metric-value">—</strong>
+      <p>{{ 'home.tasksSoon' | t }}</p>
+      <span class="pending-label">{{ 'home.soon' | t }}</span>
+    </article>
+    <article class="metric">
+      <div class="metric-heading">
+        <h2>{{ 'home.aiReview' | t }}</h2>
+        <app-workspace-icon name="ai" />
+      </div>
+      <strong class="metric-value">—</strong>
+      <p>{{ 'home.aiReviewSoon' | t }}</p>
+      <span class="pending-label">{{ 'home.soon' | t }}</span>
+    </article>
+  </div>
+  <app-dashboard-queries />
+  <div class="dashboard-grid">
+    <div class="main-column">
+      <section class="panel agenda" aria-labelledby="agenda-title">
+        <div class="panel-heading">
+          <h2 id="agenda-title">{{ 'home.agendaTitle' | t }}</h2>
+          <span class="status-tag">{{ 'home.soon' | t }}</span>
+        </div>
+        <div class="empty-state">
+          <span class="empty-icon"><app-workspace-icon name="calendar" /></span>
+          <div>
+            <h3>{{ 'home.agendaEmptyTitle' | t }}</h3>
+            <p>{{ 'home.agendaEmptyText' | t }}</p>
+          </div>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="tasks-title">
+        <div class="panel-heading">
+          <h2 id="tasks-title">{{ 'home.pendingTasks' | t }}</h2>
+          <app-workspace-icon name="tasks" />
+        </div>
+        <div class="empty-state">
+          <span class="empty-icon"><app-workspace-icon name="tasks" /></span>
+          <div>
+            <h3>{{ 'home.tasksEmptyTitle' | t }}</h3>
+            <p>{{ 'home.tasksEmptyText' | t }}</p>
+          </div>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="activity-title">
+        <div class="panel-heading">
+          <h2 id="activity-title">{{ 'home.activityTitle' | t }}</h2>
+          <app-workspace-icon name="audit" />
+        </div>
+        <div class="empty-state">
+          <span class="empty-icon"><app-workspace-icon name="clock" /></span>
+          <div>
+            <h3>{{ 'home.activityEmptyTitle' | t }}</h3>
+            <p>{{ 'home.activityEmptyText' | t }}</p>
+            @if (loginService.currentUser()?.roleName === 'ADMIN') {
+              <a class="text-action" routerLink="/auditoria"
+                >{{ 'home.goToAudit' | t }} <span aria-hidden="true">↗</span></a
+              >
+            }
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="side-column">
+      <section class="panel" aria-labelledby="case-status-title">
+        <div class="panel-heading"><h2 id="case-status-title">{{ 'home.caseStatusTitle' | t }}</h2></div>
+        <p class="panel-description">{{ 'home.caseStatusSoon' | t }}</p>
+        <dl class="case-states">
+          @for (state of caseStates; track state) {
+            <div>
+              <dt>{{ state | t }}</dt>
+              <dd [attr.aria-label]="'home.noData' | t">—</dd>
+            </div>
+          }
+        </dl>
+        <p class="data-note">{{ 'home.notAvailable' | t }}</p>
+      </section>
+      <section class="ai-card" aria-labelledby="ai-card-title">
+        <span class="ai-icon"><app-workspace-icon name="ai" /></span>
+        <p class="eyebrow">{{ 'home.aiEyebrow' | t }}</p>
+        <h2 id="ai-card-title">{{ 'home.aiTitle1' | t }}<br />{{ 'home.aiTitle2' | t }}</h2>
+        <p>{{ 'home.aiText' | t }}</p>
+        <a routerLink="/chat-ia">{{ 'home.aiExplore' | t }} <span aria-hidden="true">→</span></a
+        ><small>{{ 'home.aiProgressive' | t }}</small>
+      </section>
+    </div>
+  </div>
+</section>

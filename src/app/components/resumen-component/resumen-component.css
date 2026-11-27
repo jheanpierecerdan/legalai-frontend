@@ -1,0 +1,17 @@
+.summary-toolbar {
+  justify-content: flex-end;
+}
+
+.summary-grid {
+  --record-columns: minmax(15rem, 1fr) minmax(0, 2.25fr);
+}
+
+.summary-sidebar,
+.summary-fields {
+  display: grid;
+  gap: 1rem;
+}
+
+.summary-sidebar {
+  min-width: 0;
+}

@@ -1,0 +1,182 @@
+<section aria-labelledby="drafts-heading">
+  <header class="page-heading">
+    <div>
+      <h1 id="drafts-heading">{{ 'drafts.title' | t }}</h1>
+      <p class="description">{{ 'drafts.subtitle' | t }}</p>
+    </div>
+    <button mat-flat-button type="button" [disabled]="workspace.busy()" (click)="create()">
+      {{ 'drafts.new' | t }}
+    </button>
+  </header>
+
+  <div class="toolbar draft-toolbar">
+    <label class="draft-search">
+      <span class="sr-only">{{ 'drafts.search' | t }}</span>
+      <input
+        type="search"
+        [placeholder]="'drafts.search' | t"
+        [ngModel]="search()"
+        (ngModelChange)="search.set($event)"
+      />
+    </label>
+    <button mat-button type="button" [disabled]="workspace.busy()" (click)="reload()">
+      {{ 'records.reload' | t }}
+    </button>
+  </div>
+  <app-record-filter
+    [cases]="cases()"
+    [heading]="'drafts.filterHeading' | t"
+    [label]="'records.statusLabel' | t"
+    suggestionId="draft-status-filter"
+    [options]="statuses()"
+    [disabled]="workspace.busy()"
+    (applied)="filter($event)"
+    (cleared)="workspace.clearFilter()"
+  />
+
+  @if (workspace.busy()) {
+    <mat-progress-bar
+      class="record-progress"
+      mode="indeterminate"
+      [attr.aria-label]="'drafts.processing' | t"
+    />
+  }
+  @if (workspace.error()) {
+    <p class="error" role="alert">{{ workspace.error() }}</p>
+  }
+  @if (caseError()) {
+    <p class="error" role="alert">
+      {{ caseError() }} <button mat-button type="button" (click)="loadCases()">
+        {{ 'common.retry' | t }}
+      </button>
+    </p>
+  }
+  @if (workspace.feedback()) {
+    <p class="notice" role="status">{{ workspace.feedback() }}</p>
+  }
+
+  <div class="record-grid draft-grid">
+    <aside class="record-list" [attr.aria-label]="'drafts.list' | t">
+      @for (draft of visible(); track draft.draftId) {
+        <button
+          type="button"
+          class="record-card"
+          [disabled]="workspace.busy()"
+          [attr.aria-pressed]="selected()?.draftId === draft.draftId"
+          (click)="open(draft.draftId)"
+        >
+          <strong>{{ draft.title }}</strong>
+          <small>{{ caseTitle(draft.caseId) }}</small>
+          <span
+            class="badge"
+            [class.reviewed]="draft.status === 'Revisado'"
+            [class.in-review]="draft.status === 'En revisión'"
+            >{{ draft.status }}</span
+          >
+          <small>{{ 'drafts.updatedAt' | t: { date: (draft.updatedAt | ldate) } }}</small>
+        </button>
+      } @empty {
+        @if (!workspace.busy() && !workspace.error()) {
+          <p class="panel description">
+            {{
+              workspace.filtered() || search()
+                ? ('records.noResults' | t)
+                : ('drafts.empty' | t)
+            }}
+          </p>
+        }
+      }
+    </aside>
+
+    <article class="panel">
+      @if (editing()) {
+        <header class="panel-heading">
+          <div>
+            <h2>{{ selected()?.title || ('drafts.newTitle' | t) }}</h2>
+            @if (selected(); as draft) {
+              <small>{{ 'drafts.savedAt' | t: { date: (draft.updatedAt | ldate) } }}</small>
+            }
+          </div>
+          @if (selected(); as draft) {
+            <button mat-button type="button" [disabled]="workspace.busy()" (click)="remove(draft)">
+              {{ 'common.delete' | t }}
+            </button>
+          }
+        </header>
+        <form [formGroup]="form" (ngSubmit)="save()">
+          <fieldset [disabled]="workspace.busy()">
+            @if (!cases().length && !caseError() && !selected()) {
+              <p class="notice source-notice">
+                {{ 'records.createCaseFirst' | t }}
+              </p>
+            }
+            <div class="fields">
+              <label
+                >{{ 'records.case' | t }}
+                <select formControlName="caseId" required>
+                  <option [ngValue]="null">
+                    {{
+                      (cases().length ? 'records.selectCase' : 'records.noCases') | t
+                    }}
+                  </option>
+                  @if (selected(); as draft) {
+                    @if (!hasCase(draft.caseId)) {
+                      <option [ngValue]="draft.caseId">{{ caseTitle(draft.caseId) }}</option>
+                    }
+                  }
+                  @for (item of cases(); track item.caseId) {
+                    <option [ngValue]="item.caseId">{{ item.title }}</option>
+                  }
+                </select>
+              </label>
+              <label
+                >{{ 'records.statusLabel' | t }}
+                <input formControlName="status" list="draft-status-edit" maxlength="50" required />
+                <datalist id="draft-status-edit">
+                  @for (status of statuses(); track status) {
+                    <option [value]="status"></option>
+                  }
+                </datalist>
+              </label>
+              <label class="full-width"
+                >{{ 'drafts.titleField' | t }} <input formControlName="title" maxlength="255" required
+              /></label>
+              <label class="full-width"
+                >{{ 'drafts.prompt' | t }} <textarea formControlName="prompt" rows="2"></textarea>
+              </label>
+              <label class="full-width"
+                >{{ 'drafts.content' | t }} <textarea class="editor" formControlName="content" required></textarea>
+              </label>
+            </div>
+            @if (form.touched && form.invalid) {
+              <p class="error" role="alert">
+                {{ 'drafts.formError' | t }}
+              </p>
+            }
+            <div class="actions">
+              <button mat-flat-button type="submit" [disabled]="workspace.busy()">
+                {{ 'records.save' | t }}
+              </button>
+              @if (selected()) {
+                <button
+                  mat-stroked-button
+                  type="button"
+                  [disabled]="workspace.busy()"
+                  (click)="save(true)"
+                >
+                  {{ 'drafts.markReviewed' | t }}
+                </button>
+              }
+              <button mat-button type="button" [disabled]="workspace.busy()" (click)="cancel()">
+                {{ 'records.closeEditor' | t }}
+              </button>
+            </div>
+          </fieldset>
+        </form>
+      } @else {
+        <h2>{{ 'drafts.editorTitle' | t }}</h2>
+        <p class="description">{{ 'drafts.editorHint' | t }}</p>
+      }
+    </article>
+  </div>
+</section>

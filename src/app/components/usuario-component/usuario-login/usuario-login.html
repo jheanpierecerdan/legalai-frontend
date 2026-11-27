@@ -1,0 +1,115 @@
+<app-public-auth-frame pathLabel="/usuarios/login"
+  ><div class="form-heading">
+    <button
+      class="history-back"
+      type="button"
+      [attr.aria-label]="'auth.backLabel' | t"
+      (click)="goBack()"
+    >
+      {{ 'auth.back' | t }}
+    </button>
+    <p class="form-eyebrow">{{ 'login.eyebrow' | t }}</p>
+    <h1 class="form-title">{{ 'login.title' | t }}</h1>
+    <p class="form-intro">{{ 'login.intro' | t }}</p>
+  </div>
+  <form
+    [formGroup]="form"
+    (ngSubmit)="submit()"
+    [attr.aria-busy]="loading"
+    [attr.aria-label]="'login.formLabel' | t"
+    novalidate
+  >
+    <fieldset [disabled]="loading">
+      <div class="field">
+        <label for="login-email">{{ 'auth.email' | t }}</label
+        ><input
+          id="login-email"
+          type="email"
+          formControlName="email"
+          autocomplete="username"
+          spellcheck="false"
+          autocapitalize="none"
+          required
+          [attr.aria-invalid]="form.controls.email.touched && form.controls.email.invalid"
+          aria-describedby="login-email-note"
+        />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <p id="login-email-note" class="field-error">{{ 'login.emailError' | t }}</p>
+        } @else if (form.controls.email.valid) {
+          <p id="login-email-note" class="field-note">{{ 'auth.emailValid' | t }}</p>
+        }
+      </div>
+      <div class="field">
+        <label for="login-password">{{ 'auth.password' | t }}</label>
+        <div class="password-field">
+          <input
+            id="login-password"
+            [type]="showPassword ? 'text' : 'password'"
+            formControlName="password"
+            autocomplete="current-password"
+            required
+            [attr.aria-invalid]="form.controls.password.touched && form.controls.password.invalid"
+            aria-describedby="login-password-note"
+          /><button
+            class="password-toggle"
+            type="button"
+            [attr.aria-label]="(showPassword ? 'auth.hidePassword' : 'auth.showPassword') | t"
+            [attr.aria-pressed]="showPassword"
+            aria-controls="login-password"
+            (click)="showPassword = !showPassword"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+              <circle cx="12" cy="12" r="3" />
+              @if (showPassword) {
+                <path d="M3 3 21 21" />
+              }
+            </svg>
+          </button>
+        </div>
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <p id="login-password-note" class="field-error">{{ 'auth.passwordRequired' | t }}</p>
+        } @else {
+          <p id="login-password-note" class="field-note">
+            {{ 'login.passwordBytes' | t: { bytes: passwordBytes } }}
+          </p>
+        }
+      </div>
+      <p class="password-guidance">
+        {{ 'login.guidance' | t }}
+      </p>
+      <div
+        class="status-panel"
+        [class.has-error]="!!message"
+        [attr.role]="message ? 'alert' : 'status'"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        @if (loading) {
+          <strong>{{ 'login.loadingTitle' | t }}</strong>
+          <p>{{ 'login.loadingText' | t }}</p>
+        } @else if (message) {
+          <strong>{{ 'login.errorTitle' | t }}</strong>
+          <p>{{ message }}</p>
+        } @else if (form.valid) {
+          <strong>{{ 'login.readyTitle' | t }}</strong>
+          <p>{{ 'login.readyText' | t }}</p>
+        } @else {
+          <strong>{{ 'auth.incompleteTitle' | t }}</strong>
+          <p>{{ 'login.incompleteText' | t }}</p>
+        }
+      </div>
+      <button class="submit" type="submit" [disabled]="loading">
+        {{ (loading ? 'login.loadingTitle' : 'login.submit') | t }}
+      </button>
+    </fieldset>
+  </form>
+  <p class="switch">
+    {{ 'login.firstTime' | t }}
+    <a routerLink="/usuarios/registrar">{{ 'login.createAccount' | t }}</a>
+  </p>
+  <section class="security" aria-labelledby="security-title">
+    <h2 id="security-title">{{ 'login.securityTitle' | t }}</h2>
+    <p>{{ 'login.securityText' | t }}</p>
+  </section></app-public-auth-frame
+>

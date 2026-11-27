@@ -1,0 +1,348 @@
+﻿<a class="skip-link" href="#contenido">{{ 'public.skipContent' | t }}</a>
+<svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <symbol id="landing-clients" viewBox="0 0 24 24">
+      <path
+        d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M15 3.13a4 4 0 0 1 0 7.75"
+      />
+      <circle cx="9" cy="7" r="4" />
+    </symbol>
+    <symbol id="landing-case" viewBox="0 0 24 24">
+      <rect x="3" y="7" width="18" height="14" rx="2" />
+      <path d="M8 7V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3M3 12a24 24 0 0 0 18 0M10 13h4" />
+    </symbol>
+    <symbol id="landing-documents" viewBox="0 0 24 24">
+      <path
+        d="M14 2H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Zm0 0v6h6M3 6v14a2 2 0 0 0 2 2h10"
+      />
+    </symbol>
+    <symbol id="landing-sparkle" viewBox="0 0 24 24">
+      <path d="m12 3 2.7 6.3L21 12l-6.3 2.7L12 21l-2.7-6.3L3 12l6.3-2.7Z" />
+    </symbol>
+  </defs>
+</svg>
+<header class="public-header">
+  <div class="nav-shell">
+    <a class="brand" routerLink="/landing" [attr.aria-label]="'public.brandLabel' | t"
+      ><span class="brand-mark" aria-hidden="true">a</span>LegalAI</a
+    >
+    <nav class="section-nav" [attr.aria-label]="'sidebar.mainNav' | t">
+      <a href="#plataforma">{{ 'landing.navPlatform' | t }}</a
+      ><a href="#inteligencia-artificial">{{ 'landing.navAi' | t }}</a
+      ><a href="#confianza">{{ 'landing.navTrust' | t }}</a>
+    </nav>
+    <div class="header-actions">
+      <app-language-switcher />
+      <app-region-switcher />
+      <app-music-toggle />
+      <div class="theme-switch" role="group" [attr.aria-label]="'public.appearance' | t">
+        @for (option of themes; track option.value) {
+          <button
+            type="button"
+            [attr.data-theme-option]="option.value"
+            [attr.aria-pressed]="theme.preference() === option.value"
+            (click)="theme.setPreference(option.value)"
+          >
+            {{ option.labelKey | t }}
+          </button>
+        }
+      </div>
+      <a class="login-link" routerLink="/usuarios/login">{{ 'public.login' | t }}</a
+      ><a class="button primary header-signup" routerLink="/usuarios/registrar"
+        >{{ 'landing.signup' | t }} <span aria-hidden="true">→</span></a
+      >
+    </div>
+    <button
+      class="menu-toggle"
+      type="button"
+      [attr.aria-expanded]="menuOpen"
+      aria-controls="mobile-navigation"
+      (click)="menuOpen = !menuOpen"
+    >
+      {{ (menuOpen ? 'landing.menuClose' : 'landing.menu') | t }}
+      <span aria-hidden="true">{{ menuOpen ? '×' : '☰' }}</span>
+    </button>
+  </div>
+  @if (menuOpen) {
+    <nav
+      id="mobile-navigation"
+      class="mobile-navigation"
+      [attr.aria-label]="'landing.mobileNav' | t"
+    >
+      <a href="#plataforma" (click)="closeMenu()">{{ 'landing.navPlatform' | t }}</a
+      ><a href="#inteligencia-artificial" (click)="closeMenu()">{{ 'landing.navAi' | t }}</a
+      ><a href="#confianza" (click)="closeMenu()">{{ 'landing.navTrust' | t }}</a
+      ><a routerLink="/usuarios/login" (click)="closeMenu()">{{ 'public.login' | t }}</a
+      ><a routerLink="/usuarios/registrar" (click)="closeMenu()">{{ 'landing.signup' | t }} →</a>
+    </nav>
+  }
+</header>
+<main id="contenido">
+  <div class="page-context container">
+    <span
+      >/landing · {{ (theme.theme() === 'dark' ? 'public.themeDark' : 'public.themeLight') | t }}
+      <span class="context-divider">/</span> {{ 'public.publicAccess' | t }}</span
+    ><span>{{ 'landing.themeNote' | t }}</span>
+  </div>
+  <section class="hero container" aria-labelledby="hero-title">
+    <span class="eyebrow hero-tag">{{ 'landing.heroTag' | t }}</span>
+    <h1 id="hero-title">{{ 'landing.heroTitle1' | t }}<br />{{ 'landing.heroTitle2' | t }}</h1>
+    <p class="hero-description">{{ 'landing.heroText1' | t }}<br />{{ 'landing.heroText2' | t }}</p>
+    <div class="button-row">
+      <a class="button primary" routerLink="/usuarios/registrar">{{
+        'landing.createMyAccount' | t
+      }}</a
+      ><a class="button secondary" href="#plataforma"
+        >{{ 'landing.discover' | t }} <span aria-hidden="true">↓</span></a
+      >
+    </div>
+    <p class="hero-note">{{ 'landing.heroNote' | t }}</p>
+  </section>
+  <section class="product-preview container" [attr.aria-label]="'landing.previewLabel' | t">
+    <div class="product-window">
+      <aside class="preview-sidebar" [attr.aria-label]="'landing.previewMenu' | t">
+        <span class="brand preview-brand"
+          ><span class="brand-mark" aria-hidden="true">a</span>LegalAI</span
+        >
+        <ul>
+          <li>{{ 'nav.summary' | t }}</li>
+          <li>{{ 'nav.clients' | t }}</li>
+          <li class="preview-current">{{ 'nav.cases' | t }}</li>
+          <li>{{ 'nav.documents' | t }}</li>
+          <li>◇ {{ 'nav.chat' | t }}</li>
+        </ul>
+      </aside>
+      <div class="preview-content">
+        <div class="preview-topline">
+          <span class="eyebrow">{{ 'landing.previewPath' | t }} / EXP-2026-042</span
+          ><span class="pill">{{ 'landing.previewStatus' | t }}</span>
+        </div>
+        <h2>{{ 'landing.previewTitle' | t }}</h2>
+        <p class="preview-subtitle">{{ 'landing.previewSubtitle' | t }}</p>
+        <div class="preview-columns">
+          <ul class="document-list">
+            <li><span aria-hidden="true">↗</span> {{ 'landing.previewDoc1' | t }}</li>
+            <li><span aria-hidden="true">↗</span> {{ 'landing.previewDoc2' | t }}</li>
+            <li><span aria-hidden="true">↗</span> {{ 'landing.previewDoc3' | t }}</li>
+          </ul>
+          <aside class="insight">
+            <h3>
+              <svg class="icon" aria-hidden="true"><use href="#landing-sparkle" /></svg
+              >{{ 'landing.insightTitle' | t }}
+            </h3>
+            <p>{{ 'landing.insightText' | t }}</p>
+            <small>{{ 'landing.insightSource' | t }}</small>
+          </aside>
+        </div>
+      </div>
+    </div>
+    <ol class="preview-caption">
+      <li><span>01</span> {{ 'landing.caption1' | t }}</li>
+      <li><span>02</span> {{ 'landing.caption2' | t }}</li>
+      <li><span>03</span> {{ 'landing.caption3' | t }}</li>
+    </ol>
+  </section>
+  <section id="plataforma" class="platform section-surface" aria-labelledby="platform-title">
+    <div class="container platform-intro">
+      <div>
+        <p class="eyebrow">{{ 'landing.platformEyebrow' | t }}</p>
+        <h2 id="platform-title">
+          {{ 'landing.platformTitle1' | t }}<br />{{ 'landing.platformTitle2' | t }}
+        </h2>
+      </div>
+      <div class="platform-description">
+        <p>{{ 'landing.platformText1' | t }}</p>
+        <p>{{ 'landing.platformText2' | t }}</p>
+      </div>
+    </div>
+    <div class="platform-features">
+      <div class="container">
+        <div class="section-heading">
+          <h2>{{ 'landing.featuresTitle' | t }}</h2>
+          <span class="eyebrow">{{ 'landing.featuresEyebrow' | t }}</span>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <svg class="icon" aria-hidden="true"><use href="#landing-clients" /></svg>
+            <h3>{{ 'landing.feature1Title' | t }}</h3>
+            <p>{{ 'landing.feature1Text' | t }}</p>
+            <a href="#proceso"
+              >{{ 'landing.feature1Link' | t }} <span aria-hidden="true">↗</span></a
+            >
+          </article>
+          <article class="feature-card">
+            <svg class="icon" aria-hidden="true"><use href="#landing-case" /></svg>
+            <h3>{{ 'landing.feature2Title' | t }}</h3>
+            <p>{{ 'landing.feature2Text' | t }}</p>
+            <a href="#proceso"
+              >{{ 'landing.feature2Link' | t }} <span aria-hidden="true">↗</span></a
+            >
+          </article>
+          <article class="feature-card">
+            <svg class="icon" aria-hidden="true"><use href="#landing-documents" /></svg>
+            <h3>{{ 'landing.feature3Title' | t }}</h3>
+            <p>{{ 'landing.feature3Text' | t }}</p>
+            <a href="#proceso"
+              >{{ 'landing.feature3Link' | t }} <span aria-hidden="true">↗</span></a
+            >
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section
+    id="inteligencia-artificial"
+    class="ai-section section-accent"
+    aria-labelledby="ai-title"
+  >
+    <div class="container ai-grid">
+      <div class="ai-intro">
+        <p class="eyebrow">{{ 'landing.aiEyebrow' | t }}</p>
+        <h2 id="ai-title">
+          {{ 'landing.aiTitle1' | t }}<br />{{ 'landing.aiTitle2' | t }}<br class="desktop-break" />
+          {{ 'landing.aiTitle3' | t }}
+        </h2>
+        <p>{{ 'landing.aiText' | t }}</p>
+        <a class="button primary" href="#proceso"
+          >{{ 'home.aiExplore' | t }} <span aria-hidden="true">→</span></a
+        >
+      </div>
+      <article class="ai-example" [attr.aria-label]="'landing.aiExampleLabel' | t">
+        <div class="pills">
+          <span class="pill">◇ {{ 'landing.aiExamplePill' | t }}</span
+          ><span class="pill">{{ 'landing.aiExamplePending' | t }}</span>
+        </div>
+        <h3>{{ 'landing.aiExampleTitle' | t }}</h3>
+        <p class="example-meta">{{ 'landing.aiExampleMeta' | t }}</p>
+        <ul>
+          <li>{{ 'landing.aiExample1' | t }}</li>
+          <li>{{ 'landing.aiExample2' | t }}</li>
+          <li>{{ 'landing.aiExample3' | t }}</li>
+        </ul>
+        <p class="example-disclaimer">{{ 'landing.aiExampleDisclaimer' | t }}</p>
+      </article>
+    </div>
+  </section>
+  <section id="proceso" class="workflow container" aria-labelledby="workflow-title">
+    <p class="eyebrow">{{ 'landing.workflowEyebrow' | t }}</p>
+    <h2 id="workflow-title">{{ 'landing.workflowTitle' | t }}</h2>
+    <ol class="workflow-grid">
+      <li>
+        <span class="step-number">01</span>
+        <h3>{{ 'landing.step1Title' | t }}</h3>
+        <p>{{ 'landing.step1Text' | t }}</p>
+      </li>
+      <li>
+        <span class="step-number">02</span>
+        <h3>{{ 'landing.step2Title' | t }}</h3>
+        <p>{{ 'landing.step2Text' | t }}</p>
+      </li>
+      <li>
+        <span class="step-number">03</span>
+        <h3>{{ 'landing.step3Title' | t }}</h3>
+        <p>{{ 'landing.step3Text' | t }}</p>
+      </li>
+    </ol>
+  </section>
+  <section id="confianza" class="trust section-surface" aria-labelledby="trust-title">
+    <div class="container trust-grid">
+      <img
+        class="office-image"
+        src="images/legalai-office.png?v=2"
+        [alt]="'landing.officeAlt' | t"
+        width="960"
+        height="720"
+        loading="lazy"
+        decoding="async"
+      />
+      <div>
+        <p class="eyebrow">{{ 'landing.trustEyebrow' | t }}</p>
+        <h2 id="trust-title">
+          {{ 'landing.trustTitle1' | t }}<br />{{ 'landing.trustTitle2' | t }}
+        </h2>
+        <dl class="trust-points">
+          <div>
+            <dt>{{ 'landing.trust1Title' | t }}</dt>
+            <dd>{{ 'landing.trust1Text' | t }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'landing.trust2Title' | t }}</dt>
+            <dd>{{ 'landing.trust2Text' | t }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'landing.trust3Title' | t }}</dt>
+            <dd>{{ 'landing.trust3Text' | t }}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+  <section class="faq container" aria-labelledby="faq-title">
+    <div>
+      <p class="eyebrow">{{ 'landing.faqEyebrow' | t }}</p>
+      <h2 id="faq-title">{{ 'landing.faqTitle1' | t }}<br />{{ 'landing.faqTitle2' | t }}</h2>
+      <p>{{ 'landing.faqIntro' | t }}</p>
+    </div>
+    <div class="faq-list">
+      <article>
+        <h3>{{ 'landing.faq1Q' | t }}</h3>
+        <p>{{ 'landing.faq1A' | t }}</p>
+      </article>
+      <article>
+        <h3>{{ 'landing.faq2Q' | t }}</h3>
+        <p>{{ 'landing.faq2A' | t }}</p>
+      </article>
+      <article>
+        <h3>{{ 'landing.faq3Q' | t }}</h3>
+        <p>{{ 'landing.faq3A' | t }}</p>
+      </article>
+      <article>
+        <h3>{{ 'landing.faq4Q' | t }}</h3>
+        <p>{{ 'landing.faq4A' | t }}</p>
+      </article>
+    </div>
+  </section>
+  <section class="closing-cta section-accent" aria-labelledby="cta-title">
+    <div class="container">
+      <h2 id="cta-title">{{ 'landing.ctaTitle1' | t }}<br />{{ 'landing.ctaTitle2' | t }}</h2>
+      <p>{{ 'landing.ctaText' | t }}</p>
+      <div class="button-row">
+        <a class="button primary" routerLink="/usuarios/registrar"
+          >{{ 'landing.signup' | t }} <span aria-hidden="true">→</span></a
+        ><a class="button secondary" routerLink="/usuarios/login">{{
+          'landing.haveAccount' | t
+        }}</a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="public-footer section-surface">
+  <div class="container">
+    <div class="footer-top">
+      <a class="brand" routerLink="/landing" [attr.aria-label]="'public.brandLabel' | t"
+        ><span class="brand-mark" aria-hidden="true">a</span>LegalAI</a
+      >
+      <nav [attr.aria-label]="'landing.footerNav' | t">
+        <a href="#plataforma">{{ 'landing.navPlatform' | t }}</a
+        ><a href="#inteligencia-artificial">{{ 'landing.navAi' | t }}</a
+        ><a href="#confianza">{{ 'landing.navTrust' | t }}</a
+        ><a routerLink="/usuarios/login">{{ 'public.login' | t }}</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <p>{{ 'notFound.footer' | t }}</p>
+      <ul [attr.aria-label]="'landing.pendingInfo' | t">
+        <li>
+          {{ 'public.privacy' | t }} <span class="sr-only">{{ 'landing.pending' | t }}</span>
+        </li>
+        <li>
+          {{ 'public.terms' | t }} <span class="sr-only">{{ 'landing.pending' | t }}</span>
+        </li>
+        <li>
+          {{ 'landing.contact' | t }} <span class="sr-only">{{ 'landing.pending' | t }}</span>
+        </li>
+      </ul>
+    </div>
+    <p class="footer-pending">{{ 'landing.footerPending' | t }}</p>
+  </div>
+</footer>

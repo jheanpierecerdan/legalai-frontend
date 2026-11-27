@@ -1,0 +1,219 @@
+<header>
+  <div>
+    <h1>{{ 'roles.title' | t }}</h1>
+    <p>{{ 'roles.subtitle' | t }}</p>
+  </div>
+  <button class="primary" (click)="openForm()" [disabled]="loading || busy">
+    {{ 'roles.new' | t }}
+  </button>
+</header>
+@if (notice) {
+  <div class="notice" role="status">{{ notice }}</div>
+}
+@if (loading) {
+  <div class="notice" role="status">{{ 'roles.loading' | t }}</div>
+}
+@if (busy) {
+  <div class="notice" role="status">{{ 'common.processing' | t }}</div>
+}
+@if (error) {
+  <div class="notice error" role="alert">
+    {{ error }} <button (click)="load()" [disabled]="loading || busy">
+      {{ 'common.reload' | t }}
+    </button>
+  </div>
+}
+@if (loaded && !loading) {
+  @if (users === null) {
+    <p class="notice" role="status">
+      {{ 'roles.usersUnavailable' | t }}
+      <button (click)="load()" [disabled]="busy">{{ 'common.retry' | t }}</button>
+    </p>
+  }
+  <div class="role-grid" [attr.aria-label]="'roles.select' | t">
+    @for (role of roles; track role.roleId) {
+      <button
+        class="role"
+        [class.active]="selected?.roleId === role.roleId"
+        [attr.aria-pressed]="selected?.roleId === role.roleId"
+        [disabled]="busy"
+        (click)="choose(role)"
+      >
+        <strong>{{ role.name }}</strong
+        ><span>ID: {{ role.roleId }}</span>
+        @if (role.description) {
+          <span>{{ role.description }}</span>
+        }
+        <span>{{
+          count(role) === null
+            ? ('roles.countUnavailable' | t)
+            : ('roles.assignedUsers' | t: { count: count(role)! })
+        }}</span>
+        @if (fundamental(role)) {
+          <span class="badge">{{ 'roles.fundamental' | t }}</span>
+        }
+      </button>
+    } @empty {
+      <div class="panel empty">{{ 'roles.empty' | t }}</div>
+    }
+  </div>
+  @if (selected; as role) {
+    <section class="panel">
+      <div class="toolbar">
+        <div>
+          <h2>{{ role.name }}</h2>
+          <p>{{ role.description || ('common.noDescription' | t) }}</p>
+        </div>
+        <div class="row-actions">
+          <button (click)="showDetail(role)" [disabled]="busy">
+            {{ 'common.viewDetail' | t }}</button
+          ><button (click)="openForm(role)" [disabled]="busy">{{ 'roles.edit' | t }}</button
+          ><button
+            class="danger"
+            (click)="confirmRemove(role)"
+            [disabled]="busy || !canRemove(role)"
+          >
+            {{ 'common.delete' | t }}
+          </button>
+        </div>
+      </div>
+      <div class="section-title">
+        <h2>{{ 'roles.matrixTitle' | t }}</h2>
+        <p>{{ 'roles.matrixText' | t }}</p>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ 'roles.colResource' | t }}</th>
+              <th>{{ 'roles.colRequirement' | t }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (permission of permissions; track permission.resource) {
+              <tr>
+                <td>{{ permission.resource | t }}</td>
+                <td>{{ permission.requirement | t }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <p class="hint">{{ 'roles.hint' | t }}</p>
+  }
+}
+@if (detail && selected; as role) {
+  <div class="overlay" (click)="close()">
+    <section
+      class="dialog"
+      managementDialog
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="role-detail-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="dialog-head">
+        <h2 id="role-detail-title">{{ 'roles.detailTitle' | t }}</h2>
+        <button type="button" [attr.aria-label]="'common.close' | t" (click)="close()">×</button>
+      </div>
+      <dl>
+        <dt>ID</dt>
+        <dd>{{ role.roleId }}</dd>
+        <dt>{{ 'roles.name' | t }}</dt>
+        <dd>{{ role.name }}</dd>
+        <dt>{{ 'roles.description' | t }}</dt>
+        <dd>{{ role.description || ('common.noDescription' | t) }}</dd>
+        <dt>{{ 'roles.usersAssigned' | t }}</dt>
+        <dd>{{ count(role) ?? ('common.notAvailable' | t) }}</dd>
+      </dl>
+      <p>{{ 'roles.countNote' | t }}</p>
+      <div class="actions">
+        <button (click)="openForm(role)" [disabled]="busy">{{ 'roles.edit' | t }}</button>
+      </div>
+    </section>
+  </div>
+}
+@if (editing; as role) {
+  <div class="overlay" (click)="close()">
+    <section
+      class="dialog"
+      managementDialog
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="role-form-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="dialog-head">
+        <h2 id="role-form-title">{{ (role.roleId ? 'roles.edit' : 'roles.newTitle') | t }}</h2>
+        <button type="button" [attr.aria-label]="'common.close' | t" (click)="close()">×</button>
+      </div>
+      <form #form="ngForm" (ngSubmit)="form.valid && save()">
+        <fieldset [disabled]="busy">
+          <div class="form-grid">
+            <label class="wide"
+              >{{ 'roles.nameRequired' | t }}<input
+                name="name"
+                [(ngModel)]="role.name"
+                required
+                pattern="[A-Za-z][A-Za-z0-9_]*"
+                maxlength="50"
+                [readonly]="lockedName(role)"
+              /><small>{{ 'roles.nameHint' | t }}</small></label
+            ><label class="wide"
+              >{{ 'roles.description' | t }}<textarea
+                name="description"
+                [(ngModel)]="role.description"
+                maxlength="255"
+                rows="3"
+              ></textarea>
+            </label>
+          </div>
+          <p class="hint">{{ 'roles.createHint' | t }}</p>
+          @if (error) {
+            <p class="notice error" role="alert">{{ error }}</p>
+          }
+          @if (busy) {
+            <p role="status">{{ 'roles.saving' | t }}</p>
+          }
+          <div class="actions">
+            <button type="button" (click)="close()">{{ 'common.cancel' | t }}</button
+            ><button type="submit" class="primary" [disabled]="form.invalid || busy">
+              {{ 'roles.save' | t }}
+            </button>
+          </div>
+        </fieldset>
+      </form>
+    </section>
+  </div>
+}
+@if (pending; as role) {
+  <div class="overlay" (click)="close()">
+    <section
+      class="dialog"
+      managementDialog
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="role-delete-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="dialog-head">
+        <h2 id="role-delete-title">{{ 'roles.deleteTitle' | t }}</h2>
+        <button type="button" [attr.aria-label]="'common.close' | t" (click)="close()">×</button>
+      </div>
+      <p>{{ 'roles.deleteText' | t: { name: role.name } }}</p>
+      @if (error) {
+        <p class="notice error" role="alert">{{ error }}</p>
+      }
+      @if (busy) {
+        <p role="status">{{ 'roles.deleting' | t }}</p>
+      }
+      <div class="actions">
+        <button (click)="close()" [disabled]="busy">{{ 'common.cancel' | t }}</button
+        ><button class="danger" (click)="remove()" [disabled]="busy">
+          {{ 'roles.deleteSubmit' | t }}
+        </button>
+      </div>
+    </section>
+  </div>
+}
